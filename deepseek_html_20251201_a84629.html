@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Google Drive 直接リンク変換ツール</title>
+  <style>
+    /* 您的所有CSS样式放在这里 */
+    body {
+      font-family: 'Segoe UI', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif;
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 20px;
+      line-height: 1.6;
+      background: linear-gradient(135deg, #0c0c0c 0%, #2a2a2a 100%);
+      min-height: 100vh;
+      color: #e0e0e0;
+    }
+    /* 其他CSS样式保持不变... */
+  </style>
+</head>
+<body>
+  <!-- 只保留jQuery和您的JavaScript，移除base标签 -->
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  
+  <!-- 您的HTML内容保持不变 -->
+  <div id="mainPage" class="container fade-in">
+    <!-- 页面内容... -->
+  </div>
+  
+  <!-- 下载页面内容... -->
+  <div id="downloadPage" class="container download-page">
+    <!-- 下载页面内容... -->
+  </div>
+
+  <script>
+    // 关键修改：获取当前页面的完整URL
+    function getCurrentFullURL() {
+      // 获取不带参数的完整URL
+      const fullURL = window.location.href;
+      return fullURL.split('?')[0];
+    }
+    
+    // 修改convert函数中生成链接的部分
+    function convert() {
+      // ... 之前的代码 ...
+      
+      // 获取当前完整URL
+      const currentPageURL = getCurrentFullURL();
+      
+      // 生成可公开访问的完整URL
+      let publicDownloadLink = `${currentPageURL}?id=${fileId}`;
+      if (customTitle) {
+        publicDownloadLink += `&title=${encodeURIComponent(customTitle)}`;
+      }
+      
+      // 显示给用户
+      document.getElementById('outputLink').value = publicDownloadLink;
+      // ... 后续代码 ...
+    }
+    
+    // 其他JavaScript代码保持不变...
+  </script>
+</body>
+</html>
