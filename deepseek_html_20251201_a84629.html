@@ -5,7 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Google Drive 直接リンク変換ツール</title>
   <style>
-    /* 您的所有CSS样式放在这里 */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
     body {
       font-family: 'Segoe UI', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif;
       max-width: 800px;
@@ -16,50 +21,579 @@
       min-height: 100vh;
       color: #e0e0e0;
     }
-    /* 其他CSS样式保持不变... */
+    
+    .container {
+      background: #1a1a1a;
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      margin-bottom: 30px;
+      border: 1px solid #333;
+    }
+    
+    h1 {
+      text-align: center;
+      margin-bottom: 10px;
+      color: #d4af37;
+      font-weight: 600;
+    }
+    
+    .subtitle {
+      text-align: center;
+      color: #b0b0b0;
+      margin-bottom: 30px;
+      font-size: 1.1rem;
+    }
+    
+    .card {
+      background: #222;
+      border-radius: 12px;
+      padding: 20px;
+      margin: 20px 0;
+      border-left: 4px solid #d4af37;
+    }
+    
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: #d4af37;
+    }
+    
+    input, textarea, button {
+      width: 100%;
+      padding: 14px;
+      margin: 10px 0;
+      font-size: 16px;
+      border-radius: 8px;
+      border: 1px solid #444;
+      transition: all 0.3s;
+      background: #2a2a2a;
+      color: #e0e0e0;
+    }
+    
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: #d4af37;
+      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.2);
+    }
+    
+    button {
+      cursor: pointer;
+      background: linear-gradient(135deg, #d4af37 0%, #b8941f 100%);
+      color: #1a1a1a;
+      border: none;
+      font-weight: 600;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    button:hover {
+      background: linear-gradient(135deg, #e0b845 0%, #c9a027 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(212, 175, 55, 0.3);
+    }
+    
+    button:active {
+      transform: translateY(0);
+    }
+    
+    button:disabled {
+      background: #444;
+      color: #777;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+    
+    .row {
+      display: flex;
+      gap: 12px;
+      margin: 20px 0;
+    }
+    
+    .row button {
+      flex: 1;
+      padding: 14px 16px;
+    }
+    
+    .btn-secondary {
+      background: #444;
+      color: #e0e0e0;
+    }
+    
+    .btn-secondary:hover {
+      background: #555;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+    
+    .btn-success {
+      background: linear-gradient(135deg, #d4af37 0%, #b8941f 100%);
+      color: #1a1a1a;
+    }
+    
+    .btn-success:hover {
+      background: linear-gradient(135deg, #e0b845 0%, #c9a027 100%);
+    }
+    
+    textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+    
+    #previewFrame, #downloadPreviewFrame {
+      width: 100%;
+      height: 400px;
+      border: 1px solid #444;
+      border-radius: 8px;
+      margin-top: 10px;
+    }
+    
+    .download-page {
+      display: none;
+      text-align: center;
+      padding: 40px 20px;
+    }
+    
+    .download-icon {
+      font-size: 80px;
+      color: #d4af37;
+      margin: 20px 0;
+    }
+    
+    .download-title {
+      font-size: 28px;
+      margin: 20px 0;
+      color: #d4af37;
+    }
+    
+    .download-message {
+      background: #2a2a2a;
+      padding: 25px;
+      border-radius: 12px;
+      margin: 25px 0;
+      border: 1px solid #444;
+      font-size: 1.1rem;
+      line-height: 1.8;
+    }
+    
+    .download-message .greeting {
+      color: #d4af37;
+      font-weight: 600;
+      margin-bottom: 15px;
+      font-size: 1.2rem;
+    }
+    
+    .pulse {
+      animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+      0% {
+        transform: scale(1);
+      }
+      50% {
+        transform: scale(1.05);
+      }
+      100% {
+        transform: scale(1);
+      }
+    }
+    
+    .fade-in {
+      animation: fadeIn 0.5s ease-in;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .back-btn {
+      max-width: 200px;
+      margin: 20px auto;
+    }
+    
+    .loading {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(26, 26, 26, 0.3);
+      border-radius: 50%;
+      border-top-color: #1a1a1a;
+      animation: spin 1s ease-in-out infinite;
+      margin-right: 10px;
+    }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    
+    .success-message {
+      background: rgba(212, 175, 55, 0.2);
+      color: #d4af37;
+      padding: 12px;
+      border-radius: 8px;
+      margin: 15px 0;
+      display: none;
+      border: 1px solid rgba(212, 175, 55, 0.3);
+    }
+    
+    .error-message {
+      background: rgba(200, 50, 50, 0.2);
+      color: #e57373;
+      padding: 12px;
+      border-radius: 8px;
+      margin: 15px 0;
+      display: none;
+      border: 1px solid rgba(200, 50, 50, 0.3);
+    }
+    
+    .direct-link {
+      word-break: break-all;
+      background: #333;
+      padding: 15px;
+      border-radius: 8px;
+      margin: 15px 0;
+      border: 1px solid #444;
+    }
+    
+    .copy-notice {
+      font-size: 0.9rem;
+      color: #b0b0b0;
+      margin-top: 10px;
+    }
+    
+    .preview-section {
+      margin: 30px 0;
+      text-align: left;
+    }
+    
+    .preview-section h3 {
+      color: #d4af37;
+      margin-bottom: 10px;
+    }
+    
+    .share-instructions {
+      background: #2a2a2a;
+      padding: 15px;
+      border-radius: 8px;
+      margin: 15px 0;
+      border-left: 4px solid #d4af37;
+    }
   </style>
 </head>
 <body>
-  <!-- 只保留jQuery和您的JavaScript，移除base标签 -->
-  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-  
-  <!-- 您的HTML内容保持不变 -->
+  <!-- メインページ -->
   <div id="mainPage" class="container fade-in">
-    <!-- 页面内容... -->
+    <h1>Google Drive 直接リンク変換ツール</h1>
+    <p class="subtitle">Google Driveファイルの直接ダウンロードリンクを簡単に取得</p>
+    
+    <div class="card">
+      <label for="inputLink">Google Drive 共有リンクを入力：</label>
+      <input id="inputLink" placeholder="例：https://drive.google.com/file/d/xxxxx/view?usp=sharing" />
+      
+      <label for="customTitle">ダウンロードページのタイトル（任意）：</label>
+      <input id="customTitle" placeholder="例：プロジェクト資料ダウンロード" />
+      
+      <div class="row">
+        <button onclick="convert()" id="convertBtn">リンク変換</button>
+        <button onclick="copyOutput()" id="copyBtn">ダウンロードリンクをコピー</button>
+        <button onclick="clearAll()" class="btn-secondary">クリア</button>
+      </div>
+      
+      <div id="successMessage" class="success-message"></div>
+      <div id="errorMessage" class="error-message"></div>
+      
+      <label for="outputLink">生成されたダウンロードページリンク：</label>
+      <textarea id="outputLink" rows="3" readonly placeholder="変換されたリンクがここに表示されます"></textarea>
+      
+      <div class="share-instructions">
+        <strong>共有方法：</strong><br>
+        1. このリンクをコピー<br>
+        2. メールやメッセージで共有<br>
+        3. 相手がリンクを開くとダウンロードページが表示されます
+      </div>
+      
+      <button onclick="testDownloadPage()" id="testBtn" class="btn-success" disabled>ダウンロードページをプレビュー</button>
+      
+      <div class="preview-section">
+        <h3>ファイルプレビュー：</h3>
+        <iframe id="previewFrame" allow="autoplay; fullscreen"></iframe>
+      </div>
+    </div>
   </div>
   
-  <!-- 下载页面内容... -->
+  <!-- ダウンロードページ -->
   <div id="downloadPage" class="container download-page">
-    <!-- 下载页面内容... -->
+    <div class="download-icon">📥</div>
+    <h2 class="download-title" id="downloadPageTitle">ファイルダウンロード</h2>
+    
+    <div class="download-message">
+      <div class="greeting" id="greetingText">ご利用いただき誠にありがとうございます</div>
+      <p>ファイルのダウンロード準備が整いました。下のボタンをクリックしてダウンロードを開始してください。</p>
+      <p>何かご不明な点がございましたら、お気軽にお問い合わせください。</p>
+    </div>
+    
+    <button onclick="startDownload()" id="startDownloadBtn" class="pulse">ダウンロード開始</button>
+    
+    <div class="preview-section">
+      <h3>ファイルプレビュー：</h3>
+      <iframe id="downloadPreviewFrame" allow="autoplay; fullscreen"></iframe>
+    </div>
+    
+    <div class="back-btn">
+      <button onclick="goBackToMain()" class="btn-secondary">変換ツールに戻る</button>
+    </div>
   </div>
 
   <script>
-    // 关键修改：获取当前页面的完整URL
-    function getCurrentFullURL() {
-      // 获取不带参数的完整URL
-      const fullURL = window.location.href;
-      return fullURL.split('?')[0];
+    // URLパラメータから情報を取得
+    function getUrlParams() {
+      const urlParams = new URLSearchParams(window.location.search);
+      return {
+        id: urlParams.get('id'),
+        title: urlParams.get('title')
+      };
     }
     
-    // 修改convert函数中生成链接的部分
-    function convert() {
-      // ... 之前的代码 ...
+    // ページ読み込み時にダウンロードページかチェック
+    function checkForDownloadPage() {
+      const params = getUrlParams();
+      if (params.id) {
+        showDownloadPage(params.id, params.title);
+        return true;
+      }
+      return false;
+    }
+    
+    // ダウンロードページを表示
+    function showDownloadPage(fileId, title) {
+      // 直接ダウンロードリンクを生成
+      const directLink = `https://drive.google.com/uc?export=download&id=${fileId}`;
+      const previewLink = `https://drive.google.com/file/d/${fileId}/preview`;
       
-      // 获取当前完整URL
-      const currentPageURL = getCurrentFullURL();
-      
-      // 生成可公开访问的完整URL
-      let publicDownloadLink = `${currentPageURL}?id=${fileId}`;
-      if (customTitle) {
-        publicDownloadLink += `&title=${encodeURIComponent(customTitle)}`;
+      // タイトルを設定
+      if (title) {
+        document.getElementById('downloadPageTitle').textContent = decodeURIComponent(title);
       }
       
-      // 显示给用户
-      document.getElementById('outputLink').value = publicDownloadLink;
-      // ... 后续代码 ...
+      // 挨拶文を設定
+      const greetings = [
+        "ご利用いただき誠にありがとうございます",
+        "お役に立てれば幸いです",
+        "素敵な一日をお過ごしください",
+        "ご検討いただき心より感謝申し上げます",
+        "ご利用誠にありがとうございます。どうぞよろしくお願い申し上げます"
+      ];
+      const randomGreeting = greetings[Math.floor(Math.random() * greetings.length)];
+      document.getElementById('greetingText').textContent = randomGreeting;
+      
+      // プレビューを設定
+      document.getElementById('downloadPreviewFrame').src = previewLink;
+      
+      // ダウンロードリンクをデータ属性に保存
+      document.getElementById('startDownloadBtn').setAttribute('data-direct-link', directLink);
+      
+      // ページを切り替え
+      document.getElementById('mainPage').style.display = 'none';
+      document.getElementById('downloadPage').style.display = 'block';
     }
     
-    // 其他JavaScript代码保持不变...
+    // メッセージ表示関数
+    function showMessage(message, type) {
+      const successEl = document.getElementById('successMessage');
+      const errorEl = document.getElementById('errorMessage');
+      
+      if (type === 'success') {
+        successEl.textContent = message;
+        successEl.style.display = 'block';
+        errorEl.style.display = 'none';
+      } else {
+        errorEl.textContent = message;
+        errorEl.style.display = 'block';
+        successEl.style.display = 'none';
+      }
+      
+      // 3秒後に自動非表示
+      setTimeout(() => {
+        successEl.style.display = 'none';
+        errorEl.style.display = 'none';
+      }, 3000);
+    }
+    
+    // 変換関数
+    function convert() {
+      const link = document.getElementById('inputLink').value.trim();
+      const customTitle = document.getElementById('customTitle').value.trim();
+      const convertBtn = document.getElementById('convertBtn');
+      const testBtn = document.getElementById('testBtn');
+      
+      if (!link) {
+        showMessage('Google Driveリンクを入力してください', 'error');
+        return;
+      }
+      
+      // ローディング状態を追加
+      convertBtn.innerHTML = '<span class="loading"></span>変換中...';
+      convertBtn.disabled = true;
+      
+      // 処理時間をシミュレート
+      setTimeout(() => {
+        let id = extractFileId(link);
+        
+        if (!id) {
+          document.getElementById('outputLink').value = '';
+          document.getElementById('previewFrame').src = '';
+          showMessage('ファイルIDを認識できません。リンク形式を確認してください', 'error');
+          convertBtn.innerHTML = 'リンク変換';
+          convertBtn.disabled = false;
+          testBtn.disabled = true;
+          return;
+        }
+        
+        // 現在のページURLをベースにダウンロードページリンクを生成
+        let downloadPageUrl = `${window.location.origin}${window.location.pathname}?id=${id}`;
+        if (customTitle) {
+          downloadPageUrl += `&title=${encodeURIComponent(customTitle)}`;
+        }
+        
+        document.getElementById('outputLink').value = downloadPageUrl;
+        
+        // プレビューを設定
+        const preview = `https://drive.google.com/file/d/${id}/preview`;
+        document.getElementById('previewFrame').src = preview;
+        
+        // テスト用に情報を保存
+        localStorage.setItem('fileId', id);
+        if (customTitle) {
+          localStorage.setItem('customTitle', customTitle);
+        }
+        
+        showMessage('変換成功！このリンクを共有してください', 'success');
+        
+        // ボタン状態を復元
+        convertBtn.innerHTML = 'リンク変換';
+        convertBtn.disabled = false;
+        testBtn.disabled = false;
+      }, 800);
+    }
+    
+    // ファイルIDを抽出
+    function extractFileId(link) {
+      const patterns = [
+        /\/d\/([a-zA-Z0-9_-]+)/,
+        /[?&]id=([a-zA-Z0-9_-]+)/,
+        /open\?id=([a-zA-Z0-9_-]+)/,
+        /file\/u\/[0-9]+\/d\/([a-zA-Z0-9_-]+)/
+      ];
+      
+      for (const p of patterns) {
+        const m = link.match(p);
+        if (m) return m[1];
+      }
+      return null;
+    }
+    
+    // 出力をコピー
+    function copyOutput() {
+      const out = document.getElementById('outputLink');
+      const text = out.value.trim();
+      
+      if (!text) {
+        showMessage('コピー可能なリンクがありません', 'error');
+        return;
+      }
+      
+      navigator.clipboard.writeText(text).then(() => {
+        showMessage('ダウンロードページリンクをクリップボードにコピーしました！', 'success');
+      }).catch(() => {
+        // フォールバック
+        out.select();
+        document.execCommand('copy');
+        showMessage('ダウンロードページリンクをクリップボードにコピーしました！', 'success');
+      });
+    }
+    
+    // すべてクリア
+    function clearAll() {
+      document.getElementById('inputLink').value = '';
+      document.getElementById('customTitle').value = '';
+      document.getElementById('outputLink').value = '';
+      document.getElementById('previewFrame').src = '';
+      document.getElementById('testBtn').disabled = true;
+      showMessage('クリアしました', 'success');
+    }
+    
+    // ダウンロードページをテスト
+    function testDownloadPage() {
+      const fileId = localStorage.getItem('fileId');
+      const customTitle = localStorage.getItem('customTitle');
+      
+      if (fileId) {
+        let testUrl = `?id=${fileId}`;
+        if (customTitle) {
+          testUrl += `&title=${encodeURIComponent(customTitle)}`;
+        }
+        window.location.href = testUrl;
+      }
+    }
+    
+    // メインページに戻る
+    function goBackToMain() {
+      // URLパラメータを削除してメインページに戻る
+      window.location.href = window.location.pathname;
+    }
+    
+    // ダウンロード開始
+    function startDownload() {
+      const downloadBtn = document.getElementById('startDownloadBtn');
+      const directLink = downloadBtn.getAttribute('data-direct-link');
+      
+      if (!directLink) {
+        alert('ダウンロードリンクが無効です');
+        return;
+      }
+      
+      // ダウンロードアニメーションを追加
+      downloadBtn.innerHTML = '<span class="loading"></span>ダウンロード中...';
+      downloadBtn.disabled = true;
+      
+      // ダウンロードプロセスをシミュレート
+      setTimeout(() => {
+        // 実際のダウンロード - 新しいタブでダウンロードリンクを開く
+        window.open(directLink, '_blank');
+        
+        // ボタン状態を復元
+        downloadBtn.innerHTML = 'ダウンロード完了！';
+        
+        // 3秒後にボタンを復元
+        setTimeout(() => {
+          downloadBtn.innerHTML = 'ダウンロード開始';
+          downloadBtn.disabled = false;
+        }, 3000);
+      }, 1500);
+    }
+    
+    // エンターキーサポート
+    document.getElementById('inputLink').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        convert();
+      }
+    });
+    
+    // ページ読み込み時の処理
+    document.addEventListener('DOMContentLoaded', function() {
+      // ダウンロードページかチェック
+      if (!checkForDownloadPage()) {
+        // メインページの場合、テストボタンの状態を設定
+        const fileId = localStorage.getItem('fileId');
+        if (fileId) {
+          document.getElementById('testBtn').disabled = false;
+        }
+      }
+    });
   </script>
 </body>
 </html>
